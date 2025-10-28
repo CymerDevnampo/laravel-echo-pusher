@@ -22,20 +22,20 @@ class MessageController extends Controller
             'receiver_id' => 'required|exists:users,id'
         ]);
 
-        $message = \App\Models\Message::create([
+        $message = Message::create([
             'sender_id' => auth()->id(),
             'receiver_id' => $request->receiver_id,
             'message' => $request->message,
         ])->load('sender');
 
-        broadcast(new \App\Events\MessageSent($message))->toOthers();
+        broadcast(new MessageSent($message))->toOthers();
 
         return response()->json(['message' => $message]);
     }
 
     public function fetch($receiverId)
     {
-        $messages = \App\Models\Message::with('sender')
+        $messages = Message::with('sender')
             ->where(function ($q) use ($receiverId) {
                 $q->where('sender_id', auth()->id())->where('receiver_id', $receiverId);
             })->orWhere(function ($q) use ($receiverId) {
